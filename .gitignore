@@ -2,5 +2,6 @@
 __pycache__/
 *.pyc
 .DS_Store
-data/
+data/*
+!data/game_dates.csv
 local-output/

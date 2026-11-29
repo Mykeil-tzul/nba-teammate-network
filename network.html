@@ -29,9 +29,14 @@ table{width:100%;border-collapse:collapse}th,td{padding:.65rem;text-align:left;b
 <tr><th>Pair</th><th>Games</th><th>Possessions</th><th>Actual per 100</th><th>Expected per 100</th><th>Shrunk gap</th><th>Raw gap interval</th></tr>
 </thead><tbody id="details"></tbody></table></div>
 <p class="note">The approximate 95% interval applies to the raw gap. Each selected pair shares its other three teammates, opponents and game context. Use the table to find pairs worth investigating.</p>
-</section></main>
+</section><section><h2>Do the rankings hold up?</h2><p id="stability">Stability analysis is pending for this output.</p><p class="note">These residual gaps are research leads, not causal teammate chemistry. Overlapping lineups and opponent context limit interpretation. The context model barely improves on its baseline.</p><p><a href="teammate_edges.csv">Download pair data</a> · <a href="summary.json">Run provenance</a> · <a href="https://github.com/Mykeil-tzul/nba-teammate-network">Methods and code</a></p></section></main>
 <script>
 const edges = __EDGES_JSON__;
+const stability = __STABILITY_JSON__;
+if(stability){
+ const h=stability.half_comparison;
+ document.getElementById('stability').textContent=`Calendar split: ${stability.calendar_split}. Across ${h.shared_pairs} common pairs, early/late score rank correlation is ${h.spearman.toFixed(3)}, with ${h.top_20_overlap} pairs shared between the two top-20 lists. This run does not support stable pair rankings. Stricter exposure thresholds retain ${stability.strict_pairs} pairs.`;
+}
 const byId = (id) => document.getElementById(id);
 const team = byId("team");
 [...new Set(edges.map((edge) => edge[0]))].sort().forEach((name) => team.add(new Option(name)));

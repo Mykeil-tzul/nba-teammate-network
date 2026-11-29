@@ -1,0 +1,29 @@
+{
+  "scope": "Retrospective sensitivity diagnostic. Calendar-date halves use a bundled game-date index. Each subset is independently game-group cross-fitted.",
+  "calendar_split": "2025-01-16",
+  "half_comparison": {
+    "shared_pairs": 583,
+    "spearman": 0.015919258722215345,
+    "same_sign_fraction": 0.5060034305317325,
+    "top_20_overlap": 0
+  },
+  "threshold_comparison": {
+    "shared_pairs": 962,
+    "spearman": 1.0,
+    "same_sign_fraction": 1.0,
+    "top_20_overlap": 8
+  },
+  "pairs": {
+    "early_calendar": 1107,
+    "late_calendar": 1118,
+    "full": 1920
+  },
+  "strict_pairs": 962,
+  "limitations": [
+    "Pair estimates share stints and teammates. Correlation is descriptive, not independent evidence of causal chemistry.",
+    "Halves can contain roster changes; only common qualifying pairs enter correlations.",
+    "Threshold and ranking checks are development analysis, not a held-out forecasting score."
+  ],
+  "input_sha256": "3d4d1eaa57bb4585b7a9aaba2e77e0ad665d13d9e0b4b97d0859864f2d2b19b5",
+  "date_index_sha256": "9fb95abb5124d07e9119cb39a94416cc4b8798ce273438a8a3929e33e8ef9fa2"
+}

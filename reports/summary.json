@@ -1,5 +1,5 @@
 {
-  "source": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2025.parquet",
+  "source": "lineups-2025.parquet",
   "season": 2025,
   "games": 1230,
   "teams": 30,
@@ -14,7 +14,8 @@
   "ridge_alpha": 450,
   "shrinkage_possessions": 500,
   "game_grouped_possession_weighted_rmse": {
-    "training_mean": 63.6816524713866,
-    "ridge": 63.51763869992514
-  }
+    "training_mean": 63.68201623651001,
+    "ridge": 63.51928580495176
+  },
+  "input_sha256": "3d4d1eaa57bb4585b7a9aaba2e77e0ad665d13d9e0b4b97d0859864f2d2b19b5"
 }

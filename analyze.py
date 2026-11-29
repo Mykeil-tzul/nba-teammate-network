@@ -150,6 +150,9 @@ def network_report(edges, report, output):
     heading = f"{season - 1}–{season % 100:02d} · " if season else ""
     scope = f"{heading}{report['teams']} teams · {report['eligible_pairs']:,} qualifying pairs"
     page = template.replace("__SCOPE__", scope).replace("__EDGES_JSON__", payload.replace("<", r"\u003c"))
+    stability_path = output / "stability/stability.json"
+    stability = json.loads(stability_path.read_text()) if stability_path.exists() else None
+    page = page.replace("__STABILITY_JSON__", json.dumps(stability))
     (output / "index.html").write_text(page, encoding="utf-8")
 
 
