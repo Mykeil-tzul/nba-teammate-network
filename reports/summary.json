@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/ramirobentes/nba_data/releases/download/lineup_stats/lineup_stats_regular_2025.parquet",
+  "season": 2025,
+  "games": 1230,
+  "teams": 30,
+  "source_team_stints": 74418,
+  "eligible_team_stints": 69130,
+  "zero_possession_stints_excluded": 5288,
+  "points_on_excluded_stints": 175,
+  "modeled_possessions": 246037,
+  "eligible_pairs": 1920,
+  "minimum_possessions": 350,
+  "minimum_games": 15,
+  "ridge_alpha": 450,
+  "shrinkage_possessions": 500,
+  "game_grouped_possession_weighted_rmse": {
+    "training_mean": 63.6816524713866,
+    "ridge": 63.51763869992514
+  }
+}

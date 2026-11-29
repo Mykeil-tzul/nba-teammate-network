@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Teammate Network</title>
+<style>
+:root{font-family:system-ui,sans-serif;background:#eef1f5;color:#152437}
+body{margin:0}main{max-width:1160px;margin:auto;padding:clamp(20px,5vw,64px)}
+header{background:#13253c;color:#fff;padding:2rem;border-radius:16px}
+header p{margin:0;color:#d3e4f5}h1{margin:.4rem 0 1rem;font-size:clamp(2.1rem,5vw,4rem);line-height:1}
+h2{font-size:1.25rem;margin:.1rem 0 .8rem}section{background:#fff;border-radius:12px;padding:1.3rem;margin:1rem 0}
+label{display:inline-grid;gap:.4rem;margin:0 .8rem 1rem 0;font-weight:650}
+select{background:#fff;border:1px solid #8794a8;border-radius:5px;font:inherit;padding:.5rem;color:inherit}
+canvas{display:block;width:min(100%,920px);height:auto;margin:auto}.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:.65rem;text-align:left;border-bottom:1px solid #e0e6ed}th{background:#ecf1f9}
+.note{font-size:.92rem;color:#44556b}
+</style>
+</head><body><main>
+<header><p>Regular season lineup stints</p><h1>NBA Teammate Network</h1><p>__SCOPE__</p></header>
+<section><h2>Explore a team</h2>
+<label>Team<select id="team"></select></label>
+<label>Pair order<select id="order"><option value="volume">Most possessions</option>
+<option value="best">Highest adjusted score</option><option value="worst">Lowest adjusted score</option></select></label>
+<label>Pairs shown<select id="limit"><option>12</option><option>20</option><option>30</option></select></label>
+<canvas id="network" width="1040" height="660" role="img" aria-label="Graph of the selected teammate pairs. Exact values follow in the table."></canvas>
+<p class="note">A dot is a player. A thicker line means more shared possessions. Teal lines are above the ridge model’s expectation and rust lines are below it.</p>
+</section>
+<section><h2>Selected teammate pairs</h2><div class="table-wrap"><table><thead>
+<tr><th>Pair</th><th>Games</th><th>Possessions</th><th>Actual per 100</th><th>Expected per 100</th><th>Shrunk gap</th><th>Raw gap interval</th></tr>
+</thead><tbody id="details"></tbody></table></div>
+<p class="note">The approximate 95% interval applies to the raw gap. Each selected pair shares its other three teammates, opponents and game context. Use the table to find pairs worth investigating.</p>
+</section></main>
+<script>
+const edges = __EDGES_JSON__;
+const byId = (id) => document.getElementById(id);
+const team = byId("team");
+[...new Set(edges.map((edge) => edge[0]))].sort().forEach((name) => team.add(new Option(name)));
+if ([...team.options].some((option) => option.value === "ATL")) team.value = "ATL";
+const canvas = byId("network");
+const ctx = canvas.getContext("2d");
+const points = (value) => value.toFixed(1);
+
+function render() {
+  const order = byId("order").value;
+  const pairs = edges.filter((edge) => edge[0] === team.value);
+  if (order === "volume") pairs.sort((a, b) => b[4] - a[4]);
+  if (order === "worst") pairs.reverse();
+  const shown = pairs.slice(0, Number(byId("limit").value));
+  const roster = [...new Set(shown.flatMap((edge) => edge.slice(1, 3)))].sort();
+  const positions = new Map(roster.map((name, index) => {
+    const angle = index * 2 * Math.PI / roster.length;
+    return [name, {angle, x: 520 + 310 * Math.cos(angle), y: 330 + 230 * Math.sin(angle)}];
+  }));
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const maxPossessions = Math.max(...shown.map((edge) => edge[4]));
+  for (const edge of shown) {
+    const start = positions.get(edge[1]), end = positions.get(edge[2]);
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.strokeStyle = edge[7] >= 0 ? "#158373b3" : "#bd5b3db3";
+    ctx.lineWidth = 1 + 7 * edge[4] / maxPossessions;
+    ctx.stroke();
+  }
+  for (const [name, node] of positions) {
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, 8, 0, 2 * Math.PI);
+    ctx.fillStyle = "#142a45";
+    ctx.fill();
+    ctx.font = "600 17px system-ui";
+    ctx.textAlign = Math.cos(node.angle) >= 0 ? "left" : "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, node.x + 15 * Math.cos(node.angle), node.y + 16 * Math.sin(node.angle));
+  }
+  const body = byId("details");
+  body.replaceChildren();
+  for (const [, a, b, games, possessions, actual, expected, score, low, high] of shown) {
+    const row = body.insertRow();
+    const metrics = [a + " / " + b, games, possessions.toLocaleString(),
+      points(actual), points(expected), points(score), points(low) + " to " + points(high)];
+    for (const text of metrics) row.insertCell().textContent = text;
+  }
+}
+["team", "order", "limit"].forEach((id) => byId(id).addEventListener("change", render));
+render();
+</script></body></html>
